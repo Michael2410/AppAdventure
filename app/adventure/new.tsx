@@ -78,77 +78,102 @@ export default function NewAdventureScreen() {
                 contentContainerStyle={styles.scrollContent}
                 showsVerticalScrollIndicator={false}
             >
-                <Text style={styles.pageEmoji}>🗺️</Text>
-                <Text style={styles.pageSubtitle}>
-                    Planea algo increíble juntos. Solo el título es obligatorio — lo demás puedes agregarlo después.
-                </Text>
-
-                {/* Title */}
-                <View style={styles.fieldGroup}>
-                    <Text style={styles.label}>Título *</Text>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Ej: Viaje a la montaña 🏔️"
-                        placeholderTextColor={Colors.textMuted}
-                        value={title}
-                        onChangeText={setTitle}
-                        maxLength={100}
-                    />
+                {/* Hero emoji */}
+                <View style={styles.heroSection}>
+                    <View style={styles.emojiCircle}>
+                        <Text style={styles.pageEmoji}>🗺️</Text>
+                    </View>
+                    <Text style={styles.pageSubtitle}>
+                        Planea algo increíble juntos.{'\n'}Solo el título es obligatorio.
+                    </Text>
                 </View>
 
-                {/* Description */}
-                <View style={styles.fieldGroup}>
-                    <Text style={styles.label}>Descripción</Text>
-                    <TextInput
-                        style={[styles.input, styles.textArea]}
-                        placeholder="¿Qué planean hacer? Describe la aventura..."
-                        placeholderTextColor={Colors.textMuted}
-                        value={description}
-                        onChangeText={setDescription}
-                        multiline
-                        numberOfLines={4}
-                        textAlignVertical="top"
-                    />
-                </View>
-
-                {/* Budget */}
-                <View style={styles.fieldGroup}>
-                    <Text style={styles.label}>Presupuesto estimado</Text>
-                    <View style={styles.budgetInputWrap}>
-                        <Text style={styles.currencySymbol}>$</Text>
+                {/* Form card */}
+                <View style={styles.formCard}>
+                    {/* Title */}
+                    <View style={styles.fieldGroup}>
+                        <View style={styles.labelRow}>
+                            <Ionicons name="sparkles" size={16} color={Colors.primary} />
+                            <Text style={styles.label}>Título de la aventura *</Text>
+                        </View>
                         <TextInput
-                            style={[styles.input, styles.budgetInput]}
-                            placeholder="0"
+                            style={styles.input}
+                            placeholder="Ej: Viaje a la montaña 🏔️"
                             placeholderTextColor={Colors.textMuted}
-                            value={budget}
-                            onChangeText={setBudget}
-                            keyboardType="numeric"
+                            value={title}
+                            onChangeText={setTitle}
+                            maxLength={100}
                         />
                     </View>
-                </View>
 
-                {/* Location */}
-                <View style={styles.fieldGroup}>
-                    <Text style={styles.label}>📍 Ubicación</Text>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Ej: Medellín, Colombia"
-                        placeholderTextColor={Colors.textMuted}
-                        value={location}
-                        onChangeText={setLocation}
-                    />
-                </View>
+                    {/* Description */}
+                    <View style={styles.fieldGroup}>
+                        <View style={styles.labelRow}>
+                            <Ionicons name="document-text-outline" size={16} color={Colors.accent} />
+                            <Text style={styles.label}>Descripción</Text>
+                        </View>
+                        <TextInput
+                            style={[styles.input, styles.textArea]}
+                            placeholder="¿Qué planean hacer? Describe la aventura..."
+                            placeholderTextColor={Colors.textMuted}
+                            value={description}
+                            onChangeText={setDescription}
+                            multiline
+                            numberOfLines={4}
+                            textAlignVertical="top"
+                        />
+                    </View>
 
-                {/* Date */}
-                <View style={styles.fieldGroup}>
-                    <Text style={styles.label}>📅 Fecha planeada</Text>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="YYYY-MM-DD (Ej: 2026-03-15)"
-                        placeholderTextColor={Colors.textMuted}
-                        value={startDateText}
-                        onChangeText={setStartDateText}
-                    />
+                    <View style={styles.rowFields}>
+                        {/* Budget */}
+                        <View style={[styles.fieldGroup, { flex: 1 }]}>
+                            <View style={styles.labelRow}>
+                                <Ionicons name="wallet-outline" size={16} color={Colors.gold} />
+                                <Text style={styles.label}>Presupuesto</Text>
+                            </View>
+                            <View style={styles.budgetInputWrap}>
+                                <Text style={styles.currencySymbol}>$</Text>
+                                <TextInput
+                                    style={[styles.input, styles.budgetInput]}
+                                    placeholder="0"
+                                    placeholderTextColor={Colors.textMuted}
+                                    value={budget}
+                                    onChangeText={setBudget}
+                                    keyboardType="numeric"
+                                />
+                            </View>
+                        </View>
+
+                        {/* Date */}
+                        <View style={[styles.fieldGroup, { flex: 1 }]}>
+                            <View style={styles.labelRow}>
+                                <Ionicons name="calendar-outline" size={16} color={Colors.coral} />
+                                <Text style={styles.label}>Fecha</Text>
+                            </View>
+                            <TextInput
+                                style={styles.input}
+                                placeholder="YYYY-MM-DD"
+                                placeholderTextColor={Colors.textMuted}
+                                value={startDateText}
+                                onChangeText={setStartDateText}
+                            />
+                        </View>
+                    </View>
+
+                    {/* Location */}
+                    <View style={styles.fieldGroup}>
+                        <View style={styles.labelRow}>
+                            <Ionicons name="location-outline" size={16} color={Colors.coral} />
+                            <Text style={styles.label}>Ubicación</Text>
+                        </View>
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Ej: Medellín, Colombia"
+                            placeholderTextColor={Colors.textMuted}
+                            value={location}
+                            onChangeText={setLocation}
+                        />
+                    </View>
                 </View>
             </ScrollView>
 
@@ -160,10 +185,10 @@ export default function NewAdventureScreen() {
                     disabled={isLoading}
                 >
                     {isLoading ? (
-                        <ActivityIndicator color={Colors.textOnPrimary} />
+                        <ActivityIndicator color="#fff" />
                     ) : (
                         <>
-                            <Ionicons name="compass" size={20} color={Colors.textOnPrimary} />
+                            <Ionicons name="compass" size={20} color="#fff" />
                             <Text style={styles.saveBtnText}>Crear aventura</Text>
                         </>
                     )}
@@ -182,9 +207,9 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingTop: 60,
+        paddingTop: 50,
         paddingHorizontal: Spacing.xxl,
-        paddingBottom: Spacing.lg,
+        paddingBottom: Spacing.md,
         backgroundColor: Colors.surface,
         borderBottomWidth: 1,
         borderBottomColor: Colors.border,
@@ -209,42 +234,75 @@ const styles = StyleSheet.create({
         padding: Spacing.xxl,
         paddingBottom: Spacing.huge,
     },
-    pageEmoji: {
-        fontSize: 48,
-        textAlign: 'center',
+    // Hero section
+    heroSection: {
+        alignItems: 'center',
+        marginBottom: Spacing.xxl,
+    },
+    emojiCircle: {
+        width: 72,
+        height: 72,
+        borderRadius: 36,
+        backgroundColor: Colors.primarySoft,
+        justifyContent: 'center',
+        alignItems: 'center',
         marginBottom: Spacing.md,
+    },
+    pageEmoji: {
+        fontSize: 32,
     },
     pageSubtitle: {
         fontSize: FontSize.md,
         color: Colors.textSecondary,
         textAlign: 'center',
         lineHeight: 22,
-        marginBottom: Spacing.xxxl,
+    },
+    // Form card
+    formCard: {
+        backgroundColor: Colors.surface,
+        borderRadius: BorderRadius.xxl,
+        padding: Spacing.xxl,
+        borderWidth: 1,
+        borderColor: Colors.border,
+        shadowColor: 'rgba(0,0,0,0.04)',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 1,
+        shadowRadius: 24,
+        elevation: 3,
     },
     fieldGroup: {
-        marginBottom: Spacing.xxl,
+        marginBottom: Spacing.xl,
     },
-    label: {
-        fontSize: FontSize.md,
-        fontWeight: FontWeight.semibold,
-        color: Colors.text,
+    labelRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
         marginBottom: Spacing.sm,
     },
+    label: {
+        fontSize: FontSize.sm,
+        fontWeight: FontWeight.semibold,
+        color: Colors.text,
+    },
     input: {
-        backgroundColor: Colors.surface,
+        backgroundColor: Colors.background,
         borderRadius: BorderRadius.lg,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderColor: Colors.border,
         paddingHorizontal: Spacing.lg,
         paddingVertical: Spacing.md,
         fontSize: FontSize.md,
         color: Colors.text,
-        height: 52,
+        height: 50,
     },
     textArea: {
-        height: 120,
+        height: 110,
         paddingTop: Spacing.md,
         lineHeight: 22,
+    },
+    rowFields: {
+        flexDirection: 'row',
+        gap: Spacing.md,
     },
     budgetInputWrap: {
         flexDirection: 'row',
@@ -259,9 +317,10 @@ const styles = StyleSheet.create({
     budgetInput: {
         flex: 1,
     },
+    // Bottom
     bottomActions: {
         padding: Spacing.xxl,
-        paddingBottom: Spacing.huge,
+        paddingBottom: 36,
         backgroundColor: Colors.surface,
         borderTopWidth: 1,
         borderTopColor: Colors.border,
@@ -272,13 +331,13 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         gap: Spacing.sm,
         backgroundColor: Colors.primary,
-        borderRadius: BorderRadius.xl,
-        paddingVertical: Spacing.lg,
+        borderRadius: BorderRadius.full,
+        height: 54,
         shadowColor: Colors.primaryDark,
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
-        elevation: 4,
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.4,
+        shadowRadius: 12,
+        elevation: 6,
     },
     saveBtnDisabled: {
         opacity: 0.6,
@@ -286,6 +345,6 @@ const styles = StyleSheet.create({
     saveBtnText: {
         fontSize: FontSize.lg,
         fontWeight: FontWeight.bold,
-        color: Colors.textOnPrimary,
+        color: '#fff',
     },
 });

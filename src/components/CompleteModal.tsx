@@ -3,13 +3,14 @@ import React, { useState } from 'react';
 import {
     ActivityIndicator,
     Dimensions,
+    Image,
     Modal,
     ScrollView,
     StyleSheet,
     Text,
     TextInput,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 import { BorderRadius, Colors, FontSize, FontWeight, Spacing } from '../../src/constants/theme';
 import { completeAdventure, uploadPhoto } from '../../src/services/adventureService';
@@ -75,7 +76,6 @@ export default function CompleteModal({
 
         setIsUploading(true);
         try {
-            // Upload all photos
             const uploadedUrls: string[] = [];
             for (let i = 0; i < photos.length; i++) {
                 setUploadProgress(((i + 1) / photos.length) * 100);
@@ -83,7 +83,6 @@ export default function CompleteModal({
                 uploadedUrls.push(url);
             }
 
-            // Mark adventure as lived
             await completeAdventure(adventureId, {
                 photos: uploadedUrls,
                 finalNote,
@@ -119,12 +118,9 @@ export default function CompleteModal({
                 {/* Header */}
                 <View style={styles.header}>
                     <TouchableOpacity onPress={handleClose} style={styles.closeBtn}>
-                        <Ionicons name="close" size={24} color={Colors.text} />
+                        <Ionicons name="close" size={22} color={Colors.text} />
                     </TouchableOpacity>
-                    <View style={styles.headerCenter}>
-                        <Text style={styles.headerEmoji}>🎉</Text>
-                        <Text style={styles.headerTitle}>¡Aventura vivida!</Text>
-                    </View>
+                    <Text style={styles.headerTitle}>Completar aventura</Text>
                     <View style={{ width: 40 }} />
                 </View>
 
@@ -133,25 +129,38 @@ export default function CompleteModal({
                     contentContainerStyle={styles.scrollContent}
                     showsVerticalScrollIndicator={false}
                 >
-                    {/* Adventure title */}
-                    <Text style={styles.adventureTitle}>{adventureTitle}</Text>
-                    <Text style={styles.subtitle}>
-                        Guarda tus fotos y una nota especial para recordar este momento juntos ❤️
-                    </Text>
-
-                    {/* Photos section */}
-                    <View style={styles.section}>
-                        <Text style={styles.sectionTitle}>
-                            📷 Fotos del recuerdo *
+                    {/* Hero */}
+                    <View style={styles.heroSection}>
+                        <View style={styles.emojiCircle}>
+                            <Text style={styles.pageEmoji}>🎉</Text>
+                        </View>
+                        <Text style={styles.adventureTitle}>{adventureTitle}</Text>
+                        <Text style={styles.subtitle}>
+                            Guarda tus fotos y una nota especial para recordar este momento juntos ❤️
                         </Text>
+                    </View>
 
+                    {/* Photos section card */}
+                    <View style={styles.formCard}>
+                        <View style={styles.sectionHeader}>
+                            <View style={[styles.sectionIconWrap, { backgroundColor: Colors.primarySoft }]}>
+                                <Ionicons name="camera" size={18} color={Colors.primary} />
+                            </View>
+                            <Text style={styles.sectionTitle}>Fotos del recuerdo *</Text>
+                        </View>
+
+                        {/* Photo action buttons */}
                         <View style={styles.photoActions}>
                             <TouchableOpacity style={styles.photoBtn} onPress={handlePickPhotos}>
-                                <Ionicons name="images-outline" size={22} color={Colors.primary} />
+                                <View style={[styles.photoBtnIcon, { backgroundColor: Colors.primarySoft }]}>
+                                    <Ionicons name="images-outline" size={20} color={Colors.primary} />
+                                </View>
                                 <Text style={styles.photoBtnText}>Galería</Text>
                             </TouchableOpacity>
                             <TouchableOpacity style={styles.photoBtn} onPress={handleTakePhoto}>
-                                <Ionicons name="camera-outline" size={22} color={Colors.primary} />
+                                <View style={[styles.photoBtnIcon, { backgroundColor: Colors.accentSoft }]}>
+                                    <Ionicons name="camera-outline" size={20} color={Colors.accent} />
+                                </View>
                                 <Text style={styles.photoBtnText}>Cámara</Text>
                             </TouchableOpacity>
                         </View>
@@ -162,18 +171,22 @@ export default function CompleteModal({
                                 horizontal
                                 showsHorizontalScrollIndicator={false}
                                 style={styles.photosScroll}
+                                contentContainerStyle={styles.photosScrollContent}
                             >
                                 {photos.map((uri, index) => (
                                     <View key={index} style={styles.photoPreview}>
-                                        <View style={styles.photoPlaceholder}>
-                                            <Ionicons name="image" size={32} color={Colors.primaryLight} />
-                                            <Text style={styles.photoNumber}>{index + 1}</Text>
-                                        </View>
+                                        <Image
+                                            source={{ uri }}
+                                            style={styles.photoImage}
+                                            resizeMode="cover"
+                                        />
                                         <TouchableOpacity
                                             style={styles.removePhotoBtn}
                                             onPress={() => handleRemovePhoto(index)}
                                         >
-                                            <Ionicons name="close-circle" size={22} color={Colors.error} />
+                                            <View style={styles.removeBtnBg}>
+                                                <Ionicons name="close" size={14} color="#fff" />
+                                            </View>
                                         </TouchableOpacity>
                                     </View>
                                 ))}
@@ -186,9 +199,15 @@ export default function CompleteModal({
                         </Text>
                     </View>
 
-                    {/* Final note */}
-                    <View style={styles.section}>
-                        <Text style={styles.sectionTitle}>✍️ Nota del recuerdo</Text>
+                    {/* Note section card */}
+                    <View style={styles.formCard}>
+                        <View style={styles.sectionHeader}>
+                            <View style={[styles.sectionIconWrap, { backgroundColor: Colors.accentSoft }]}>
+                                <Ionicons name="chatbubble-ellipses" size={18} color={Colors.accent} />
+                            </View>
+                            <Text style={styles.sectionTitle}>Nota del recuerdo</Text>
+                        </View>
+
                         <TextInput
                             style={styles.textArea}
                             placeholder="¿Qué hizo especial esta aventura? Escribe lo que quieras recordar..."
@@ -224,8 +243,14 @@ export default function CompleteModal({
                         onPress={handleComplete}
                         disabled={isUploading}
                     >
-                        <Ionicons name="heart" size={20} color={Colors.textOnPrimary} />
-                        <Text style={styles.saveBtnText}>Guardar recuerdo</Text>
+                        {isUploading ? (
+                            <ActivityIndicator color="#fff" />
+                        ) : (
+                            <>
+                                <Ionicons name="heart" size={20} color="#fff" />
+                                <Text style={styles.saveBtnText}>Guardar recuerdo</Text>
+                            </>
+                        )}
                     </TouchableOpacity>
                 </View>
             </View>
@@ -238,13 +263,14 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: Colors.background,
     },
+    // Header
     header: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingTop: Spacing.xxl,
-        paddingHorizontal: Spacing.lg,
-        paddingBottom: Spacing.lg,
+        paddingTop: 50,
+        paddingHorizontal: Spacing.xxl,
+        paddingBottom: Spacing.md,
         backgroundColor: Colors.surface,
         borderBottomWidth: 1,
         borderBottomColor: Colors.border,
@@ -257,23 +283,35 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
-    headerCenter: {
-        alignItems: 'center',
-    },
-    headerEmoji: {
-        fontSize: 28,
-    },
     headerTitle: {
-        fontSize: FontSize.lg,
+        fontSize: FontSize.xl,
         fontWeight: FontWeight.bold,
         color: Colors.text,
-        marginTop: 2,
     },
+    // Scroll
     scrollView: {
         flex: 1,
     },
     scrollContent: {
         padding: Spacing.xxl,
+        paddingBottom: Spacing.huge,
+    },
+    // Hero
+    heroSection: {
+        alignItems: 'center',
+        marginBottom: Spacing.xxl,
+    },
+    emojiCircle: {
+        width: 72,
+        height: 72,
+        borderRadius: 36,
+        backgroundColor: Colors.primarySoft,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: Spacing.md,
+    },
+    pageEmoji: {
+        fontSize: 32,
     },
     adventureTitle: {
         fontSize: FontSize.xxl,
@@ -283,21 +321,44 @@ const styles = StyleSheet.create({
         marginBottom: Spacing.sm,
     },
     subtitle: {
-        fontSize: FontSize.md,
+        fontSize: FontSize.sm,
         color: Colors.textSecondary,
         textAlign: 'center',
-        lineHeight: 22,
-        marginBottom: Spacing.xxxl,
+        lineHeight: 20,
     },
-    section: {
-        marginBottom: Spacing.xxl,
+    // Form card
+    formCard: {
+        backgroundColor: Colors.surface,
+        borderRadius: BorderRadius.xxl,
+        padding: Spacing.xxl,
+        marginBottom: Spacing.lg,
+        borderWidth: 1,
+        borderColor: Colors.border,
+        shadowColor: 'rgba(0,0,0,0.04)',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 1,
+        shadowRadius: 24,
+        elevation: 3,
+    },
+    sectionHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: Spacing.md,
+        marginBottom: Spacing.lg,
+    },
+    sectionIconWrap: {
+        width: 36,
+        height: 36,
+        borderRadius: 10,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     sectionTitle: {
         fontSize: FontSize.lg,
         fontWeight: FontWeight.bold,
         color: Colors.text,
-        marginBottom: Spacing.md,
     },
+    // Photo actions
     photoActions: {
         flexDirection: 'row',
         gap: Spacing.md,
@@ -305,65 +366,74 @@ const styles = StyleSheet.create({
     },
     photoBtn: {
         flex: 1,
-        flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'center',
         gap: Spacing.sm,
         padding: Spacing.lg,
-        borderRadius: BorderRadius.lg,
-        borderWidth: 2,
-        borderColor: Colors.primaryLight,
+        borderRadius: BorderRadius.xl,
+        borderWidth: 1.5,
+        borderColor: Colors.border,
         borderStyle: 'dashed',
-        backgroundColor: Colors.primarySoft,
+        backgroundColor: Colors.background,
+    },
+    photoBtnIcon: {
+        width: 44,
+        height: 44,
+        borderRadius: 14,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     photoBtnText: {
-        fontSize: FontSize.md,
+        fontSize: FontSize.sm,
         fontWeight: FontWeight.semibold,
-        color: Colors.primary,
+        color: Colors.textSecondary,
     },
+    // Photo previews
     photosScroll: {
         marginBottom: Spacing.md,
     },
+    photosScrollContent: {
+        gap: Spacing.sm,
+    },
     photoPreview: {
-        width: 100,
-        height: 100,
+        width: 88,
+        height: 88,
         borderRadius: BorderRadius.lg,
-        marginRight: Spacing.sm,
         overflow: 'hidden',
     },
-    photoPlaceholder: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: Colors.primarySoft,
-        borderRadius: BorderRadius.lg,
-    },
-    photoNumber: {
-        fontSize: FontSize.xs,
-        color: Colors.primary,
-        fontWeight: FontWeight.bold,
-        marginTop: 4,
+    photoImage: {
+        width: '100%',
+        height: '100%',
     },
     removePhotoBtn: {
         position: 'absolute',
         top: 4,
         right: 4,
     },
+    removeBtnBg: {
+        width: 22,
+        height: 22,
+        borderRadius: 11,
+        backgroundColor: 'rgba(0,0,0,0.55)',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
     photoCount: {
-        fontSize: FontSize.sm,
+        fontSize: FontSize.xs,
         color: Colors.textMuted,
     },
+    // Note
     textArea: {
-        backgroundColor: Colors.surface,
+        backgroundColor: Colors.background,
         borderRadius: BorderRadius.lg,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderColor: Colors.border,
         padding: Spacing.lg,
         fontSize: FontSize.md,
         color: Colors.text,
-        minHeight: 120,
+        minHeight: 110,
         lineHeight: 22,
     },
+    // Progress
     progressContainer: {
         paddingHorizontal: Spacing.xxl,
         paddingVertical: Spacing.lg,
@@ -390,9 +460,10 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.primary,
         borderRadius: 2,
     },
+    // Bottom
     bottomActions: {
         padding: Spacing.xxl,
-        paddingBottom: Spacing.huge,
+        paddingBottom: 36,
         backgroundColor: Colors.surface,
         borderTopWidth: 1,
         borderTopColor: Colors.border,
@@ -403,13 +474,13 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         gap: Spacing.sm,
         backgroundColor: Colors.primary,
-        borderRadius: BorderRadius.xl,
-        paddingVertical: Spacing.lg,
+        borderRadius: BorderRadius.full,
+        height: 54,
         shadowColor: Colors.primaryDark,
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
-        elevation: 4,
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.4,
+        shadowRadius: 12,
+        elevation: 6,
     },
     saveBtnDisabled: {
         opacity: 0.6,
@@ -417,6 +488,6 @@ const styles = StyleSheet.create({
     saveBtnText: {
         fontSize: FontSize.lg,
         fontWeight: FontWeight.bold,
-        color: Colors.textOnPrimary,
+        color: '#fff',
     },
 });

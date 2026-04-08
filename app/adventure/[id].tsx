@@ -7,7 +7,7 @@ import {
     StyleSheet,
     Text,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 import CompleteModal from '../../src/components/CompleteModal';
 import PhotoCarousel from '../../src/components/PhotoCarousel';
@@ -27,7 +27,9 @@ export default function AdventureDetailScreen() {
     if (!adventure) {
         return (
             <View style={styles.notFound}>
-                <Text style={styles.notFoundEmoji}>🔍</Text>
+                <View style={styles.notFoundCircle}>
+                    <Text style={{ fontSize: 32 }}>🔍</Text>
+                </View>
                 <Text style={styles.notFoundText}>Aventura no encontrada</Text>
                 <TouchableOpacity onPress={() => router.back()} style={styles.backLink}>
                     <Text style={styles.backLinkText}>Volver al inicio</Text>
@@ -71,26 +73,17 @@ export default function AdventureDetailScreen() {
 
     return (
         <View style={styles.container}>
-            {/* Header */}
+            {/* Minimal header — just back button */}
             <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.back()} style={styles.headerBtn}>
+                <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
                     <Ionicons name="arrow-back" size={22} color={Colors.text} />
                 </TouchableOpacity>
-                <View style={styles.headerActions}>
-                    {!isLived && (
-                        <>
-                            <TouchableOpacity
-                                onPress={() => router.push(`/adventure/edit/${adventure.id}`)}
-                                style={styles.headerBtn}
-                            >
-                                <Ionicons name="pencil-outline" size={20} color={Colors.accent} />
-                            </TouchableOpacity>
-                            <TouchableOpacity onPress={handleDelete} style={styles.headerBtn}>
-                                <Ionicons name="trash-outline" size={20} color={Colors.error} />
-                            </TouchableOpacity>
-                        </>
-                    )}
-                </View>
+                {isLived && (
+                    <View style={styles.lockedChip}>
+                        <Ionicons name="lock-closed" size={12} color={Colors.textMuted} />
+                        <Text style={styles.lockedText}>Bloqueada</Text>
+                    </View>
+                )}
             </View>
 
             <ScrollView
@@ -99,25 +92,18 @@ export default function AdventureDetailScreen() {
                 showsVerticalScrollIndicator={false}
             >
                 {/* Status badge */}
-                <View style={styles.statusRow}>
-                    <View style={[styles.badge, isLived ? styles.badgeLived : styles.badgePlanned]}>
-                        <Ionicons
-                            name={isLived ? 'heart' : 'compass-outline'}
-                            size={16}
-                            color={isLived ? Colors.primary : Colors.accent}
-                        />
-                        <Text style={[styles.badgeText, isLived ? { color: Colors.primary } : { color: Colors.accent }]}>
-                            {isLived ? 'Vivida ❤️' : 'Planeada 🧭'}
-                        </Text>
-                    </View>
-                    {isLived && (
-                        <Text style={styles.lockedLabel}>
-                            🔒 Bloqueada
-                        </Text>
-                    )}
+                <View style={[styles.badge, isLived ? styles.badgeLived : styles.badgePlanned]}>
+                    <Ionicons
+                        name={isLived ? 'heart' : 'compass-outline'}
+                        size={13}
+                        color={isLived ? Colors.primary : Colors.accent}
+                    />
+                    <Text style={[styles.badgeText, { color: isLived ? Colors.primary : Colors.accent }]}>
+                        {isLived ? 'Vivida' : 'Planeada'}
+                    </Text>
                 </View>
 
-                {/* Title */}
+                {/* Title — big and prominent */}
                 <Text style={styles.title}>{adventure.title}</Text>
 
                 {/* Description */}
@@ -125,66 +111,110 @@ export default function AdventureDetailScreen() {
                     <Text style={styles.description}>{adventure.description}</Text>
                 ) : null}
 
-                {/* Metadata cards */}
-                <View style={styles.metaGrid}>
-                    {formattedDate && (
-                        <View style={styles.metaCard}>
-                            <Ionicons name="calendar" size={20} color={Colors.accent} />
-                            <Text style={styles.metaLabel}>Fecha</Text>
-                            <Text style={styles.metaValue}>{formattedDate}</Text>
-                        </View>
-                    )}
+                {/* Divider */}
+                {(formattedDate || adventure.budget || adventure.location) && (
+                    <View style={styles.divider} />
+                )}
 
-                    {adventure.budget ? (
-                        <View style={styles.metaCard}>
-                            <Ionicons name="wallet" size={20} color={Colors.gold} />
-                            <Text style={styles.metaLabel}>Presupuesto</Text>
-                            <Text style={styles.metaValue}>${adventure.budget.toLocaleString()}</Text>
+                {/* Info rows — clean list style */}
+                {formattedDate && (
+                    <View style={styles.infoRow}>
+                        <View style={[styles.infoIcon, { backgroundColor: Colors.accentSoft }]}>
+                            <Ionicons name="calendar" size={16} color={Colors.accent} />
                         </View>
-                    ) : null}
-
-                    {adventure.location ? (
-                        <View style={styles.metaCard}>
-                            <Ionicons name="location" size={20} color={Colors.coral} />
-                            <Text style={styles.metaLabel}>Ubicación</Text>
-                            <Text style={styles.metaValue}>{adventure.location}</Text>
+                        <View style={styles.infoContent}>
+                            <Text style={styles.infoLabel}>Fecha</Text>
+                            <Text style={styles.infoValue}>{formattedDate}</Text>
                         </View>
-                    ) : null}
-                </View>
+                    </View>
+                )}
 
-                {/* Photos carousel (only lived) */}
+                {adventure.location ? (
+                    <View style={styles.infoRow}>
+                        <View style={[styles.infoIcon, { backgroundColor: '#FFF0F0' }]}>
+                            <Ionicons name="location" size={16} color={Colors.coral} />
+                        </View>
+                        <View style={styles.infoContent}>
+                            <Text style={styles.infoLabel}>Ubicación</Text>
+                            <Text style={styles.infoValue}>{adventure.location}</Text>
+                        </View>
+                    </View>
+                ) : null}
+
+                {adventure.budget ? (
+                    <View style={styles.infoRow}>
+                        <View style={[styles.infoIcon, { backgroundColor: Colors.goldLight }]}>
+                            <Ionicons name="wallet" size={16} color={Colors.gold} />
+                        </View>
+                        <View style={styles.infoContent}>
+                            <Text style={styles.infoLabel}>Presupuesto</Text>
+                            <Text style={styles.infoValue}>${adventure.budget.toLocaleString()}</Text>
+                        </View>
+                    </View>
+                ) : null}
+
+                {/* Photos section (lived) */}
                 {isLived && adventure.photos.length > 0 && (
-                    <View style={styles.photoSection}>
-                        <Text style={styles.sectionTitle}>📸 Nuestros recuerdos</Text>
+                    <View style={styles.section}>
+                        <View style={styles.sectionHeader}>
+                            <Ionicons name="images" size={18} color={Colors.primary} />
+                            <Text style={styles.sectionTitle}>Nuestros recuerdos</Text>
+                        </View>
                         <PhotoCarousel photos={adventure.photos} />
                     </View>
                 )}
 
-                {/* Final note (only lived) */}
+                {/* Final note (lived) */}
                 {isLived && adventure.finalNote ? (
-                    <View style={styles.noteSection}>
-                        <Text style={styles.sectionTitle}>💌 Nota del recuerdo</Text>
+                    <View style={styles.section}>
+                        <View style={styles.sectionHeader}>
+                            <Ionicons name="chatbubble-ellipses" size={18} color={Colors.primary} />
+                            <Text style={styles.sectionTitle}>Nota del recuerdo</Text>
+                        </View>
                         <View style={styles.noteCard}>
+                            <Text style={styles.noteQuote}>"</Text>
                             <Text style={styles.noteText}>{adventure.finalNote}</Text>
                         </View>
                     </View>
                 ) : null}
+
+                {/* Edit / Delete actions — inline, below content */}
+                {!isLived && (
+                    <View style={styles.actionsSection}>
+                        <View style={styles.divider} />
+                        <View style={styles.actionRow}>
+                            <TouchableOpacity
+                                style={styles.actionBtn}
+                                onPress={() => router.push(`/adventure/edit/${adventure.id}`)}
+                            >
+                                <Ionicons name="pencil-outline" size={18} color={Colors.accent} />
+                                <Text style={[styles.actionBtnText, { color: Colors.accent }]}>Editar</Text>
+                            </TouchableOpacity>
+
+                            <View style={styles.actionDivider} />
+
+                            <TouchableOpacity style={styles.actionBtn} onPress={handleDelete}>
+                                <Ionicons name="trash-outline" size={18} color={Colors.error} />
+                                <Text style={[styles.actionBtnText, { color: Colors.error }]}>Eliminar</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                )}
             </ScrollView>
 
-            {/* Action button for planned adventures */}
+            {/* Bottom CTA for planned */}
             {!isLived && (
                 <View style={styles.bottomActions}>
                     <TouchableOpacity
                         style={styles.completeBtn}
                         onPress={() => setShowCompleteModal(true)}
                     >
-                        <Ionicons name="heart" size={20} color={Colors.textOnPrimary} />
-                        <Text style={styles.completeBtnText}>¡Ya la vivimos! 🎉</Text>
+                        <Ionicons name="heart" size={20} color="#fff" />
+                        <Text style={styles.completeBtnText}>¡Ya la vivimos!</Text>
                     </TouchableOpacity>
                 </View>
             )}
 
-            {/* Complete modal */}
             <CompleteModal
                 visible={showCompleteModal}
                 adventureId={adventure.id}
@@ -211,155 +241,213 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.background,
         gap: Spacing.md,
     },
-    notFoundEmoji: {
-        fontSize: 48,
+    notFoundCircle: {
+        width: 72,
+        height: 72,
+        borderRadius: 36,
+        backgroundColor: Colors.primarySoft,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     notFoundText: {
         fontSize: FontSize.xl,
         fontWeight: FontWeight.bold,
         color: Colors.text,
     },
-    backLink: {
-        paddingVertical: Spacing.sm,
-    },
+    backLink: { paddingVertical: Spacing.sm },
     backLinkText: {
         fontSize: FontSize.md,
         color: Colors.primary,
         fontWeight: FontWeight.semibold,
     },
-    // Header
+
+    // ─── Header ───
     header: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingTop: 60,
+        paddingTop: 50,
         paddingHorizontal: Spacing.xxl,
-        paddingBottom: Spacing.lg,
-        backgroundColor: Colors.surface,
-        borderBottomWidth: 1,
-        borderBottomColor: Colors.border,
+        paddingBottom: Spacing.md,
     },
-    headerBtn: {
+    backBtn: {
         width: 40,
         height: 40,
         borderRadius: 20,
-        backgroundColor: Colors.borderLight,
+        backgroundColor: Colors.surface,
         justifyContent: 'center',
         alignItems: 'center',
+        borderWidth: 1,
+        borderColor: Colors.border,
     },
-    headerActions: {
-        flexDirection: 'row',
-        gap: Spacing.sm,
-    },
-    // Content
-    scrollView: {
-        flex: 1,
-    },
-    scrollContent: {
-        padding: Spacing.xxl,
-        paddingBottom: 120,
-    },
-    statusRow: {
+    lockedChip: {
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'space-between',
-        marginBottom: Spacing.lg,
-    },
-    badge: {
-        flexDirection: 'row',
-        alignItems: 'center',
+        gap: 4,
+        backgroundColor: Colors.surface,
         paddingHorizontal: Spacing.md,
-        paddingVertical: Spacing.sm,
+        paddingVertical: 6,
         borderRadius: BorderRadius.full,
-        gap: Spacing.xs,
+        borderWidth: 1,
+        borderColor: Colors.border,
     },
-    badgePlanned: {
-        backgroundColor: Colors.accentSoft,
-    },
-    badgeLived: {
-        backgroundColor: Colors.primarySoft,
-    },
-    badgeText: {
-        fontSize: FontSize.sm,
-        fontWeight: FontWeight.semibold,
-    },
-    lockedLabel: {
+    lockedText: {
         fontSize: FontSize.xs,
         color: Colors.textMuted,
         fontWeight: FontWeight.medium,
     },
+
+    // ─── Scroll content ───
+    scrollView: { flex: 1 },
+    scrollContent: {
+        paddingHorizontal: Spacing.xxl,
+        paddingTop: Spacing.md,
+        paddingBottom: 130,
+    },
+
+    // ─── Badge ───
+    badge: {
+        alignSelf: 'flex-start',
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: Spacing.md,
+        paddingVertical: 5,
+        borderRadius: BorderRadius.full,
+        gap: 5,
+        marginBottom: Spacing.lg,
+    },
+    badgePlanned: { backgroundColor: Colors.accentSoft },
+    badgeLived: { backgroundColor: Colors.primarySoft },
+    badgeText: {
+        fontSize: 10,
+        fontWeight: FontWeight.bold,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
+    },
+
+    // ─── Title & description ───
     title: {
-        fontSize: FontSize.xxxl,
+        fontSize: 30,
         fontWeight: FontWeight.extrabold,
         color: Colors.text,
+        lineHeight: 36,
         marginBottom: Spacing.md,
-        lineHeight: 38,
     },
     description: {
         fontSize: FontSize.md,
         color: Colors.textSecondary,
         lineHeight: 24,
-        marginBottom: Spacing.xxl,
+        marginBottom: Spacing.sm,
     },
-    // Meta cards
-    metaGrid: {
+
+    // ─── Divider ───
+    divider: {
+        height: 1,
+        backgroundColor: Colors.border,
+        marginVertical: Spacing.xl,
+    },
+
+    // ─── Info rows ───
+    infoRow: {
         flexDirection: 'row',
-        flexWrap: 'wrap',
+        alignItems: 'center',
         gap: Spacing.md,
-        marginBottom: Spacing.xxl,
+        marginBottom: Spacing.lg,
     },
-    metaCard: {
-        backgroundColor: Colors.surface,
-        borderRadius: BorderRadius.lg,
-        borderWidth: 1,
-        borderColor: Colors.border,
-        padding: Spacing.lg,
-        minWidth: (SCREEN_WIDTH - Spacing.xxl * 2 - Spacing.md) / 2 - 1,
-        flex: 1,
-        gap: Spacing.xs,
+    infoIcon: {
+        width: 38,
+        height: 38,
+        borderRadius: 11,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
-    metaLabel: {
+    infoContent: { flex: 1 },
+    infoLabel: {
         fontSize: FontSize.xs,
         color: Colors.textMuted,
         textTransform: 'uppercase',
         letterSpacing: 0.5,
+        marginBottom: 1,
     },
-    metaValue: {
+    infoValue: {
         fontSize: FontSize.md,
         fontWeight: FontWeight.semibold,
         color: Colors.text,
     },
-    // Photo section
-    photoSection: {
-        marginBottom: Spacing.xxl,
+
+    // ─── Sections ───
+    section: {
+        marginTop: Spacing.xl,
+        marginBottom: Spacing.md,
     },
-    sectionTitle: {
-        fontSize: FontSize.xl,
-        fontWeight: FontWeight.bold,
-        color: Colors.text,
+    sectionHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: Spacing.sm,
         marginBottom: Spacing.lg,
     },
-    // Note section
-    noteSection: {
-        marginBottom: Spacing.xxl,
+    sectionTitle: {
+        fontSize: FontSize.lg,
+        fontWeight: FontWeight.bold,
+        color: Colors.text,
     },
+
+    // ─── Note ───
     noteCard: {
-        backgroundColor: Colors.primarySoft,
+        backgroundColor: Colors.surface,
         borderRadius: BorderRadius.xl,
         padding: Spacing.xxl,
+        borderWidth: 1,
+        borderColor: Colors.border,
         borderLeftWidth: 4,
         borderLeftColor: Colors.primary,
     },
+    noteQuote: {
+        fontSize: 40,
+        color: Colors.primaryLight,
+        fontWeight: FontWeight.extrabold,
+        lineHeight: 34,
+        marginBottom: 4,
+    },
     noteText: {
         fontSize: FontSize.md,
-        color: Colors.text,
+        color: Colors.textSecondary,
         lineHeight: 24,
         fontStyle: 'italic',
     },
-    // Bottom actions
+
+    // ─── Action buttons (edit / delete) ───
+    actionsSection: {
+        marginTop: Spacing.sm,
+    },
+    actionRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 0,
+    },
+    actionBtn: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: Spacing.sm,
+        paddingVertical: Spacing.lg,
+    },
+    actionBtnText: {
+        fontSize: FontSize.md,
+        fontWeight: FontWeight.semibold,
+    },
+    actionDivider: {
+        width: 1,
+        height: 24,
+        backgroundColor: Colors.border,
+    },
+
+    // ─── Bottom CTA ───
     bottomActions: {
         padding: Spacing.xxl,
-        paddingBottom: Spacing.huge,
+        paddingBottom: 36,
         backgroundColor: Colors.surface,
         borderTopWidth: 1,
         borderTopColor: Colors.border,
@@ -370,17 +458,17 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         gap: Spacing.sm,
         backgroundColor: Colors.primary,
-        borderRadius: BorderRadius.xl,
-        paddingVertical: Spacing.lg,
+        borderRadius: BorderRadius.full,
+        height: 54,
         shadowColor: Colors.primaryDark,
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
-        elevation: 4,
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.4,
+        shadowRadius: 12,
+        elevation: 6,
     },
     completeBtnText: {
         fontSize: FontSize.lg,
         fontWeight: FontWeight.bold,
-        color: Colors.textOnPrimary,
+        color: '#fff',
     },
 });

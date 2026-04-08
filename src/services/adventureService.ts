@@ -6,8 +6,7 @@ import {
     onSnapshot,
     query,
     Timestamp,
-    updateDoc,
-    where
+    updateDoc
 } from 'firebase/firestore';
 import { Platform } from 'react-native';
 import { CLOUDINARY_UPLOAD_PRESET, CLOUDINARY_UPLOAD_URL } from '../config/cloudinary';
@@ -101,14 +100,13 @@ export const uploadPhoto = async (
     return data.secure_url;
 };
 
-// Subscribe to real-time updates
+// Subscribe to real-time updates — shared between both users (couples app)
 export const subscribeToAdventures = (
-    userId: string,
+    _userId: string,
     callback: (adventures: Adventure[]) => void
 ) => {
     const q = query(
-        collection(db, COLLECTION_NAME),
-        where('createdBy', '==', userId)
+        collection(db, COLLECTION_NAME)
     );
 
     return onSnapshot(
@@ -118,7 +116,7 @@ export const subscribeToAdventures = (
                 id: docSnap.id,
                 ...docSnap.data(),
             })) as Adventure[];
-            // Sort client-side to avoid needing a composite Firestore index
+            // Sort client-side by newest first
             adventures.sort((a, b) => {
                 const aTime = a.createdAt?.seconds || 0;
                 const bTime = b.createdAt?.seconds || 0;
@@ -128,7 +126,6 @@ export const subscribeToAdventures = (
         },
         (error) => {
             console.error('Firestore subscription error:', error);
-            // Still call callback with empty array so UI doesn't hang
             callback([]);
         }
     );

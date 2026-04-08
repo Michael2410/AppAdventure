@@ -1,24 +1,28 @@
-import React, { useEffect, useRef } from 'react';
+import { Ionicons } from '@expo/vector-icons';
+import React, { useEffect, useRef, useState } from 'react';
 import {
     Animated,
     Dimensions,
-    FlatList,
+    Image,
+    Modal,
+    ScrollView,
     StyleSheet,
     Text,
-    View
+    TouchableOpacity,
+    View,
 } from 'react-native';
-import { BorderRadius, Colors, FontSize, FontWeight, Spacing } from '../../src/constants/theme';
+import { BorderRadius, Colors, FontSize, Spacing } from '../../src/constants/theme';
 
 interface PhotoCarouselProps {
     photos: string[];
 }
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const CAROUSEL_HEIGHT = 320;
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const THUMB_SIZE = 90;
 
 export default function PhotoCarousel({ photos }: PhotoCarouselProps) {
-    const [activeIndex, setActiveIndex] = React.useState(0);
     const fadeAnim = useRef(new Animated.Value(0)).current;
+    const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
 
     useEffect(() => {
         Animated.timing(fadeAnim, {
@@ -27,13 +31,6 @@ export default function PhotoCarousel({ photos }: PhotoCarouselProps) {
             useNativeDriver: true,
         }).start();
     }, []);
-
-    const onScroll = (event: any) => {
-        const slideIndex = Math.round(
-            event.nativeEvent.contentOffset.x / (SCREEN_WIDTH - Spacing.xxl * 2)
-        );
-        setActiveIndex(slideIndex);
-    };
 
     if (photos.length === 0) {
         return (
@@ -45,42 +42,82 @@ export default function PhotoCarousel({ photos }: PhotoCarouselProps) {
 
     return (
         <Animated.View style={[styles.container, { opacity: fadeAnim }]}>
-            <FlatList
-                data={photos}
+            {/* Thumbnail grid */}
+            <ScrollView
                 horizontal
-                pagingEnabled
                 showsHorizontalScrollIndicator={false}
-                onScroll={onScroll}
-                scrollEventThrottle={16}
-                snapToInterval={SCREEN_WIDTH - Spacing.xxl * 2}
-                decelerationRate="fast"
-                contentContainerStyle={styles.listContent}
-                keyExtractor={(_, index) => index.toString()}
-                renderItem={({ item }) => (
-                    <View style={styles.slide}>
-                        <View style={styles.imageContainer}>
-                            {/* Using expo-image for optimized loading */}
-                            <View style={styles.imagePlaceholder}>
-                                <Text style={styles.imageUrl} numberOfLines={1}>
-                                    📸 Foto cargada
-                                </Text>
-                            </View>
-                        </View>
-                    </View>
-                )}
-            />
-            {/* Indicators */}
-            <View style={styles.indicators}>
-                {photos.map((_, index) => (
-                    <View
+                contentContainerStyle={styles.thumbRow}
+            >
+                {photos.map((url, index) => (
+                    <TouchableOpacity
                         key={index}
-                        style={[
-                            styles.dot,
-                            index === activeIndex && styles.dotActive,
-                        ]}
-                    />
+                        style={styles.thumbWrap}
+                        onPress={() => setSelectedPhoto(url)}
+                        activeOpacity={0.8}
+                    >
+                        <Image
+                            source={{ uri: url }}
+                            style={styles.thumbImage}
+                            resizeMode="cover"
+                        />
+                    </TouchableOpacity>
                 ))}
-            </View>
+            </ScrollView>
+
+            {/* Fullscreen modal */}
+            <Modal
+                visible={!!selectedPhoto}
+                transparent
+                animationType="fade"
+                onRequestClose={() => setSelectedPhoto(null)}
+            >
+                <View style={styles.modalContainer}>
+                    {/* Close button */}
+                    <TouchableOpacity
+                        style={styles.closeBtn}
+                        onPress={() => setSelectedPhoto(null)}
+                    >
+                        <Ionicons name="close" size={28} color="#fff" />
+                    </TouchableOpacity>
+
+                    {/* Full image — centered */}
+                    {selectedPhoto && (
+                        <Image
+                            source={{ uri: selectedPhoto }}
+                            style={styles.fullImage}
+                            resizeMode="contain"
+                        />
+                    )}
+
+                    {/* Bottom thumbnails for switching */}
+                    {photos.length > 1 && (
+                        <View style={styles.modalThumbContainer}>
+                            <ScrollView
+                                horizontal
+                                showsHorizontalScrollIndicator={false}
+                                contentContainerStyle={styles.modalThumbRow}
+                            >
+                                {photos.map((url, index) => (
+                                    <TouchableOpacity
+                                        key={index}
+                                        onPress={() => setSelectedPhoto(url)}
+                                        style={[
+                                            styles.modalThumb,
+                                            selectedPhoto === url && styles.modalThumbActive,
+                                        ]}
+                                    >
+                                        <Image
+                                            source={{ uri: url }}
+                                            style={styles.modalThumbImage}
+                                            resizeMode="cover"
+                                        />
+                                    </TouchableOpacity>
+                                ))}
+                            </ScrollView>
+                        </View>
+                    )}
+                </View>
+            </Modal>
         </Animated.View>
     );
 }
@@ -89,51 +126,74 @@ const styles = StyleSheet.create({
     container: {
         marginBottom: Spacing.lg,
     },
-    listContent: {
-        paddingHorizontal: 0,
-    },
-    slide: {
-        width: SCREEN_WIDTH - Spacing.xxl * 2,
-        height: CAROUSEL_HEIGHT,
-        paddingHorizontal: Spacing.xs,
-    },
-    imageContainer: {
-        flex: 1,
-        borderRadius: BorderRadius.xl,
-        overflow: 'hidden',
-        backgroundColor: Colors.primarySoft,
-    },
-    imagePlaceholder: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: Colors.primarySoft,
-    },
-    imageUrl: {
-        fontSize: FontSize.lg,
-        color: Colors.primary,
-        fontWeight: FontWeight.semibold,
-    },
-    indicators: {
+    thumbRow: {
         flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginTop: Spacing.md,
         gap: Spacing.sm,
     },
-    dot: {
-        width: 8,
-        height: 8,
-        borderRadius: 4,
-        backgroundColor: Colors.borderLight,
+    thumbWrap: {
+        width: THUMB_SIZE,
+        height: THUMB_SIZE,
+        borderRadius: BorderRadius.lg,
+        overflow: 'hidden',
     },
-    dotActive: {
-        width: 24,
-        backgroundColor: Colors.primary,
-        borderRadius: 4,
+    thumbImage: {
+        width: '100%',
+        height: '100%',
+    },
+    // Fullscreen modal — photo centered
+    modalContainer: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.95)',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    closeBtn: {
+        position: 'absolute',
+        top: 50,
+        right: 20,
+        zIndex: 10,
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        backgroundColor: 'rgba(255,255,255,0.15)',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    fullImage: {
+        width: SCREEN_WIDTH - 24,
+        height: SCREEN_HEIGHT * 0.65,
+    },
+    modalThumbContainer: {
+        position: 'absolute',
+        bottom: 36,
+        left: 0,
+        right: 0,
+    },
+    modalThumbRow: {
+        flexDirection: 'row',
+        gap: Spacing.sm,
+        paddingHorizontal: Spacing.xxl,
+        justifyContent: 'center',
+    },
+    modalThumb: {
+        width: 52,
+        height: 52,
+        borderRadius: BorderRadius.md,
+        overflow: 'hidden',
+        borderWidth: 2,
+        borderColor: 'transparent',
+        opacity: 0.5,
+    },
+    modalThumbActive: {
+        borderColor: Colors.primary,
+        opacity: 1,
+    },
+    modalThumbImage: {
+        width: '100%',
+        height: '100%',
     },
     emptyContainer: {
-        height: 160,
+        height: 120,
         justifyContent: 'center',
         alignItems: 'center',
         backgroundColor: Colors.primarySoft,
